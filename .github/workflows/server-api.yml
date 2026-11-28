@@ -1,0 +1,57 @@
+name: server-api
+
+on:
+  push:
+    paths:
+      - "server-api/**"
+      - ".github/workflows/server-api.yml"
+  pull_request:
+    paths:
+      - "server-api/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Validate OpenAPI spec
+        run: |
+          uv run python - <<'PY'
+          import json
+          from openapi_spec_validator import validate
+
+          with open("server-api/openapi.json", encoding="utf-8") as handle:
+              spec = json.load(handle)
+          validate(spec)
+          print("server-api/openapi.json: valid")
+          PY
+      - name: Connector endpoints still present
+        run: |
+          uv run python - <<'PY'
+          import json
+
+          with open("server-api/openapi.json", encoding="utf-8") as handle:
+              paths = json.load(handle)["paths"]
+          required = {
+              "/api/v1/erp-connector/pending-batch",
+              "/api/v1/erp-connector/sync-results",
+              "/api/v1/erp-connector/heartbeat",
+          }
+          missing = sorted(required - paths.keys())
+          assert not missing, f"contract lost endpoints: {missing}"
+          print("erp-connector contract ok:", *sorted(paths), sep="\n  ")
+          PY

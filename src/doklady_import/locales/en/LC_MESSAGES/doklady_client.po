@@ -1,0 +1,193 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: doklady-import-client 0.1.0\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Pozastaveno"
+msgstr "Paused"
+
+msgid "Ceka na prvni synchronizaci"
+msgstr "Waiting for the first sync"
+
+msgid "Naposledy {time}: {error}"
+msgstr "Last run {time}: {error}"
+
+msgid "Naposledy {time}: {synced} ok, {errors} chyb, {later} pozdeji"
+msgstr "Last run {time}: {synced} ok, {errors} errors, {later} deferred"
+
+msgid "Spustit nyni"
+msgstr "Run now"
+
+msgid "Pozastavit"
+msgstr "Pause"
+
+msgid "Nastaveni..."
+msgstr "Settings…"
+
+msgid "Logy"
+msgstr "Log"
+
+msgid "Aktualizovat na {version}"
+msgstr "Update to {version}"
+
+msgid "Ukoncit"
+msgstr "Quit"
+
+msgid "Doklady Import – konektor"
+msgstr "Doklady Import – connector"
+
+msgid "Nastaveni – Doklady Import"
+msgstr "Settings – Doklady Import"
+
+msgid "Profil (firma na serveru)"
+msgstr "Profile (company on the server)"
+
+msgid "Pridat"
+msgstr "Add"
+
+msgid "Odebrat"
+msgstr "Remove"
+
+msgid "Nastaveni profilu"
+msgstr "Profile settings"
+
+msgid "Nazev profilu"
+msgstr "Profile name"
+
+msgid "Server"
+msgstr "Server"
+
+msgid "API klic"
+msgstr "API key"
+
+msgid "Interval synchronizace (s)"
+msgstr "Sync interval (s)"
+
+msgid "Maximalni davka"
+msgstr "Maximum batch size"
+
+msgid "Prelom obdobi"
+msgstr "Accounting period boundary"
+
+msgid "Slozka priloh"
+msgstr "Attachments folder"
+
+msgid "Pohoda exe"
+msgstr "Pohoda executable"
+
+msgid "Databaze firmy (soubor)"
+msgstr "Company database file"
+
+msgid "Ocekavane ICO"
+msgstr "Expected company ID (IČO)"
+
+msgid "Rezim importu"
+msgstr "Import mode"
+
+msgid "Timeout importu (s)"
+msgstr "Import timeout (s)"
+
+msgid "Typ faktury (kod)"
+msgstr "Invoice type code"
+
+msgid "Vyzkouset server"
+msgstr "Test server"
+
+msgid "Zkontrolovat Pohodu"
+msgstr "Check Pohoda"
+
+msgid "Obecne"
+msgstr "General"
+
+msgid "Jazyk (po restartu)"
+msgstr "Language (after restart)"
+
+msgid "Uroven logu"
+msgstr "Log level"
+
+msgid "Spoustet pri prihlaseni"
+msgstr "Start at login"
+
+msgid "Kontrolovat aktualizace"
+msgstr "Check for updates"
+
+msgid "Ulozit"
+msgstr "Save"
+
+msgid "Zavrit"
+msgstr "Close"
+
+msgid "Novy profil"
+msgstr "New profile"
+
+msgid "Test serveru"
+msgstr "Server test"
+
+msgid "Vypln server a API klic"
+msgstr "Fill in the server and the API key"
+
+msgid "Klic platny, server odpovida."
+msgstr "Key is valid, the server responds."
+
+msgid "Test Pohody"
+msgstr "Pohoda check"
+
+msgid "Soubor Pohoda.exe nenalezen: "
+msgstr "Pohoda.exe not found: "
+
+msgid "Databaze firmy nenalezena: "
+msgstr "Company database not found: "
+
+msgid "Cesty OK – skutecznost overi aksam importu (Spustit nyni)."
+msgstr "Paths OK – an actual import (Run now) verifies the setup."
+
+msgid "Ulozeni"
+msgstr "Save"
+
+msgid "Neplatna hodnota: "
+msgstr "Invalid value: "
+
+msgid "Nazvy profilu musi byt unikativni"
+msgstr "Profile names must be unique"
+
+msgid "Log importu – Doklady Import"
+msgstr "Import log – Doklady Import"
+
+msgid "Filtrovat"
+msgstr "Filter"
+
+msgid "Otevrit slozku logu"
+msgstr "Open log folder"
+
+msgid "Cas"
+msgstr "Time"
+
+msgid "Profil"
+msgstr "Profile"
+
+msgid "Udlost"
+msgstr "Event"
+
+msgid "Stav"
+msgstr "Status"
+
+msgid "Doklad"
+msgstr "Document"
+
+msgid "Zprava"
+msgstr "Message"
+
+msgid "Nastaveni"
+msgstr "Settings"
+
+msgid "Neplatny config: "
+msgstr "Invalid configuration: "
+
+msgid "Zadny profil – spustte --configure nebo vyplnte config.toml"
+msgstr "No profile configured – run --configure or edit config.toml"
+
+msgid "Dostupna aktualizace {version}"
+msgstr "Update available: {version}"

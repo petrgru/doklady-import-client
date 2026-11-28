@@ -1,0 +1,193 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: doklady-import-client 0.1.0\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Pozastaveno"
+msgstr "Pozastaveno"
+
+msgid "Ceka na prvni synchronizaci"
+msgstr "Čeká na první synchronizaci"
+
+msgid "Naposledy {time}: {error}"
+msgstr "Naposledy {time}: {error}"
+
+msgid "Naposledy {time}: {synced} ok, {errors} chyb, {later} pozdeji"
+msgstr "Naposledy {time}: {synced} v pořádku, {errors} chyb, {later} později"
+
+msgid "Spustit nyni"
+msgstr "Spustit nyní"
+
+msgid "Pozastavit"
+msgstr "Pozastavit"
+
+msgid "Nastaveni..."
+msgstr "Nastavení…"
+
+msgid "Logy"
+msgstr "Logy"
+
+msgid "Aktualizovat na {version}"
+msgstr "Aktualizovat na {version}"
+
+msgid "Ukoncit"
+msgstr "Ukončit"
+
+msgid "Doklady Import – konektor"
+msgstr "Doklady Import – konektor"
+
+msgid "Nastaveni – Doklady Import"
+msgstr "Nastavení – Doklady Import"
+
+msgid "Profil (firma na serveru)"
+msgstr "Profil (firma na serveru)"
+
+msgid "Pridat"
+msgstr "Přidat"
+
+msgid "Odebrat"
+msgstr "Odebrat"
+
+msgid "Nastaveni profilu"
+msgstr "Nastavení profilu"
+
+msgid "Nazev profilu"
+msgstr "Název profilu"
+
+msgid "Server"
+msgstr "Server"
+
+msgid "API klic"
+msgstr "API klíč"
+
+msgid "Interval synchronizace (s)"
+msgstr "Interval synchronizace (s)"
+
+msgid "Maximalni davka"
+msgstr "Maximální dávka"
+
+msgid "Prelom obdobi"
+msgstr "Přelom období"
+
+msgid "Slozka priloh"
+msgstr "Složka příloh"
+
+msgid "Pohoda exe"
+msgstr "Pohoda exe"
+
+msgid "Databaze firmy (soubor)"
+msgstr "Databáze firmy (soubor)"
+
+msgid "Ocekavane ICO"
+msgstr "Očekávané IČO"
+
+msgid "Rezim importu"
+msgstr "Režim importu"
+
+msgid "Timeout importu (s)"
+msgstr "Timeout importu (s)"
+
+msgid "Typ faktury (kod)"
+msgstr "Typ faktury (kód)"
+
+msgid "Vyzkouset server"
+msgstr "Vyzkoušet server"
+
+msgid "Zkontrolovat Pohodu"
+msgstr "Zkontrolovat Pohodu"
+
+msgid "Obecne"
+msgstr "Obecné"
+
+msgid "Jazyk (po restartu)"
+msgstr "Jazyk (po restartu)"
+
+msgid "Uroven logu"
+msgstr "Úroveň logu"
+
+msgid "Spoustet pri prihlaseni"
+msgstr "Spouštět při přihlášení"
+
+msgid "Kontrolovat aktualizace"
+msgstr "Kontrolovat aktualizace"
+
+msgid "Ulozit"
+msgstr "Uložit"
+
+msgid "Zavrit"
+msgstr "Zavřít"
+
+msgid "Novy profil"
+msgstr "Nový profil"
+
+msgid "Test serveru"
+msgstr "Test serveru"
+
+msgid "Vypln server a API klic"
+msgstr "Vyplň server a API klíč"
+
+msgid "Klic platny, server odpovida."
+msgstr "Klíč platný, server odpovídá."
+
+msgid "Test Pohody"
+msgstr "Test Pohody"
+
+msgid "Soubor Pohoda.exe nenalezen: "
+msgstr "Soubor Pohoda.exe nenalezen: "
+
+msgid "Databaze firmy nenalezena: "
+msgstr "Databáze firmy nenalezena: "
+
+msgid "Cesty OK – skutecznost overi aksam importu (Spustit nyni)."
+msgstr "Cesty OK – skutečnost ověří až import (Spustit nyní)."
+
+msgid "Ulozeni"
+msgstr "Uložení"
+
+msgid "Neplatna hodnota: "
+msgstr "Neplatná hodnota: "
+
+msgid "Nazvy profilu musi byt unikativni"
+msgstr "Názvy profilů musí být unikátní"
+
+msgid "Log importu – Doklady Import"
+msgstr "Log importu – Doklady Import"
+
+msgid "Filtrovat"
+msgstr "Filtrovat"
+
+msgid "Otevrit slozku logu"
+msgstr "Otevřít složku logů"
+
+msgid "Cas"
+msgstr "Čas"
+
+msgid "Profil"
+msgstr "Profil"
+
+msgid "Udlost"
+msgstr "Událost"
+
+msgid "Stav"
+msgstr "Stav"
+
+msgid "Doklad"
+msgstr "Doklad"
+
+msgid "Zprava"
+msgstr "Zpráva"
+
+msgid "Nastaveni"
+msgstr "Nastavení"
+
+msgid "Neplatny config: "
+msgstr "Neplatná konfigurace: "
+
+msgid "Zadny profil – spustte --configure nebo vyplnte config.toml"
+msgstr "Žádný profil – spusťte --configure nebo vyplňte config.toml"
+
+msgid "Dostupna aktualizace {version}"
+msgstr "Dostupná aktualizace {version}"

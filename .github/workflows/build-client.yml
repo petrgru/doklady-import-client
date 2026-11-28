@@ -1,0 +1,121 @@
+name: build-client
+
+# Tag client-v* builds the signed Windows release:
+# PyInstaller exe -> Inno Setup installer -> SignPath signing (free OSS
+# program, see docs/code-signing-policy.md) -> checksums -> GitHub Release.
+# Pull requests build unsigned binaries only.
+
+on:
+  push:
+    tags: ["client-v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          # no cache here: this workflow publishes the signed release and
+          # zizmor flags cache writes from pull_request runs (cache-poisoning)
+          enable-cache: false
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Compile translations
+        run: uv run pybabel compile -d src/doklady_import/locales -D doklady_client
+      - name: Generate icon
+        run: uv run python packaging/make_icon.py
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_NAME" == client-v* ]]; then
+            echo "value=${GITHUB_REF_NAME#client-v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=0.0.0-pr" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build portable EXE
+        run: uv run pyinstaller packaging/DokladyImport.spec --noconfirm
+      - name: Build installer
+        env:
+          CLIENT_VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          choco install innosetup -y --limit-output
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DMyAppVersion="${env:CLIENT_VERSION}" packaging/setup.iss
+      - name: Upload unsigned
+        id: upload-unsigned
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-client-unsigned
+          path: |
+            dist/DokladyImport.exe
+            dist/DokladyImport-Setup-*.exe
+          if-no-files-found: error
+      - name: Sign with SignPath
+        if: startsWith(github.ref, 'refs/tags/client-v')
+        uses: SignPath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627 # v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: "true"
+          output-artifact-directory: signed
+      - name: Checksums and staging
+        shell: pwsh
+        run: |
+          $exes = @(Get-ChildItem signed -Recurse -Filter *.exe -ErrorAction SilentlyContinue)
+          if ($exes.Count -eq 0) { $exes = @(Get-ChildItem dist -Filter *.exe) }
+          New-Item -ItemType Directory -Force stage | Out-Null
+          $exes | ForEach-Object { Copy-Item $_.FullName stage }
+          $exes | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)"
+          } | Set-Content -Encoding ascii stage/sha256sums.txt
+          Get-Content stage/sha256sums.txt
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-client
+          path: stage/*
+          if-no-files-found: error
+
+  release:
+    needs: windows-exe
+    if: startsWith(github.ref, 'refs/tags/client-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: windows-client
+          path: artifacts
+      - name: Publish release
+        run: |
+          VERSION="${GITHUB_REF_NAME#client-v}"
+          gh release create "$GITHUB_REF_NAME" \
+            --title "Doklady Import connector $VERSION" \
+            --generate-notes \
+            artifacts/DokladyImport.exe \
+            artifacts/DokladyImport-Setup-*.exe \
+            artifacts/sha256sums.txt
