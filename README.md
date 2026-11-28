@@ -105,3 +105,5 @@ provided by [SignPath.io](https://signpath.org), certificate by
   [docs/connectors.md](docs/connectors.md)).
 
 MIT licensed – see [LICENSE](LICENSE).
+
+Binárky pro release: Releases – ověřeno `Get-AuthenticodeSignature` (publisher SignPath Foundation).
