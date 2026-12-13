@@ -157,6 +157,7 @@ def test_document_url_goes_into_internal_note() -> None:
     header = _invoice_header(root)
     int_note = header.find(f"{{{NS_INVOICE}}}intNote")
     assert int_note is not None
+    assert int_note.text is not None
     assert "https://example.com/invoices/" in int_note.text
     assert int_note.text.startswith("Doklady Import: 2026001")
 
