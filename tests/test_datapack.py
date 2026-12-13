@@ -130,3 +130,71 @@ def test_duplicate_suppliers_imported_once() -> None:
     xml_text = build_data_pack([SUPPLIER, SUPPLIER], [INVOICE])
     assert f'"{SUPPLIER.id}"' in xml_text
     assert xml_text.count(str(SUPPLIER.id)) == 1
+
+
+def _invoice_header(root: ET.Element) -> ET.Element:
+    invoice = _first_item(root).find(f"{{{NS_INVOICE}}}invoice")
+    assert invoice is not None
+    header = invoice.find(f"{{{NS_INVOICE}}}invoiceHeader")
+    assert header is not None
+    return header
+
+
+def test_no_codes_means_no_accounting_or_classification_elements() -> None:
+    root = _root(build_data_pack([], [INVOICE]))
+    header = _invoice_header(root)
+    assert header.find(f"{{{NS_INVOICE}}}accounting") is None
+    assert header.find(f"{{{NS_INVOICE}}}classificationVAT") is None
+    # the internal note carries the document URL when the server sent one
+    assert header.find(f"{{{NS_INVOICE}}}intNote") is None
+
+
+def test_document_url_goes_into_internal_note() -> None:
+    invoice = INVOICE.model_copy(
+        update={"document_url": "https://example.com/invoices/11111111-1111-1111-1111-111111111111"}
+    )
+    root = _root(build_data_pack([], [invoice]))
+    header = _invoice_header(root)
+    int_note = header.find(f"{{{NS_INVOICE}}}intNote")
+    assert int_note is not None
+    assert "https://example.com/invoices/" in int_note.text
+    assert int_note.text.startswith("Doklady Import: 2026001")
+
+
+def test_selected_codes_are_written_as_elements() -> None:
+    invoice = INVOICE.model_copy(
+        update={
+            "erp_accounting_code": "013",
+            "erp_classification_vat_code": "D",
+        }
+    )
+    root = _root(build_data_pack([], [invoice]))
+    header = _invoice_header(root)
+    accounting = header.find(f"{{{NS_INVOICE}}}accounting")
+    assert accounting is not None
+    assert _text(accounting, NS_TYPE, "ids") == "013"
+    assert accounting.find(f"{{{NS_TYPE}}}accountingType") is None
+    vat_class = header.find(f"{{{NS_INVOICE}}}classificationVAT")
+    assert vat_class is not None
+    assert _text(vat_class, NS_TYPE, "ids") == "D"
+    assert _text(vat_class, NS_TYPE, "classificationVATType") == "inland"
+
+
+def test_without_fallback_option_writes_without_accounting() -> None:
+    options = DataPackOptions(accounting_without_fallback=True)
+    root = _root(build_data_pack([], [INVOICE], options))
+    header = _invoice_header(root)
+    accounting = header.find(f"{{{NS_INVOICE}}}accounting")
+    assert accounting is not None
+    assert _text(accounting, NS_TYPE, "accountingType") == "withoutAccounting"
+    assert accounting.find(f"{{{NS_TYPE}}}ids") is None
+
+
+def test_classification_vat_type_option_is_respected() -> None:
+    options = DataPackOptions(classification_vat_type="nonSubsume")
+    invoice = INVOICE.model_copy(update={"erp_classification_vat_code": "N"})
+    root = _root(build_data_pack([], [invoice], options))
+    header = _invoice_header(root)
+    vat_class = header.find(f"{{{NS_INVOICE}}}classificationVAT")
+    assert vat_class is not None
+    assert _text(vat_class, NS_TYPE, "classificationVATType") == "nonSubsume"

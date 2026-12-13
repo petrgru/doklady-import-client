@@ -59,6 +59,12 @@ class InvoiceData(_Lenient):
     external_number: str | None = None
     retry_count: int = 0
     attachment_url: str | None = None
+    # user-selected accounting prefix / VAT classification code (None = the
+    # ERP's own per-company default applies); the document detail URL goes
+    # into the ERP's internal note (intNote)
+    erp_accounting_code: str | None = None
+    erp_classification_vat_code: str | None = None
+    document_url: str | None = None
 
 
 class Batch(_Lenient):

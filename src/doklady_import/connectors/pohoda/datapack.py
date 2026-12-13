@@ -47,6 +47,13 @@ class DataPackOptions:
     default_payment_type: str = "draft"
     # forces the accounting date on every document (period-shift retry)
     accounting_date_override: date | None = None
+    # write accountingType="withoutAccounting" when no code is selected
+    # (otherwise the accounting element is omitted and Pohoda applies its
+    # own per-company default)
+    accounting_without_fallback: bool = False
+    # value of the classificationVATType element written with every selected
+    # VAT classification code (inland | nonSubsume)
+    classification_vat_type: str = "inland"
 
     @classmethod
     def from_settings(cls, settings: PohodaSettings) -> DataPackOptions:
@@ -54,6 +61,8 @@ class DataPackOptions:
             invoice_type_code=settings.invoice_type_code,
             payment_type_map=settings.payment_type_map,
             default_payment_type=settings.default_payment_type,
+            accounting_without_fallback=settings.accounting_without_fallback,
+            classification_vat_type=settings.classification_vat_type,
         )
 
 
@@ -149,6 +158,28 @@ def _invoice(invoice: InvoiceData, options: DataPackOptions) -> ET.Element:
     _text(payment, NS_TYPE, "paymentType", _payment_type(invoice, options))
     label = invoice.invoice_number or str(invoice.id)
     _text(header, NS_INVOICE, "text", f"Doklady Import: {label}")
+    if invoice.erp_accounting_code:
+        acc = _sub(header, NS_INVOICE, "accounting")
+        _text(acc, NS_TYPE, "ids", invoice.erp_accounting_code)
+    elif options.accounting_without_fallback:
+        acc = _sub(header, NS_INVOICE, "accounting")
+        _text(acc, NS_TYPE, "accountingType", "withoutAccounting")
+    if invoice.erp_classification_vat_code:
+        vat_class = _sub(header, NS_INVOICE, "classificationVAT")
+        _text(vat_class, NS_TYPE, "ids", invoice.erp_classification_vat_code)
+        _text(
+            vat_class,
+            NS_TYPE,
+            "classificationVATType",
+            options.classification_vat_type,
+        )
+    if invoice.document_url:
+        _text(
+            header,
+            NS_INVOICE,
+            "intNote",
+            f"Doklady Import: {label}\n{invoice.document_url}",
+        )
     summary = _sub(root, NS_INVOICE, "invoiceSummary")
     _text(summary, NS_TYPE, "priceWithoutVAT", _amount(invoice.total_without_vat))
     _text(summary, NS_TYPE, "priceVAT", _amount(invoice.total_vat))

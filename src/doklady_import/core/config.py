@@ -91,6 +91,13 @@ class PohodaSettings(BaseModel):
     default_payment_type: str = "draft"
     # where Pohoda writes the import response next to the request file
     response_suffix: str = ".response.xml"
+    # write accountingType="withoutAccounting" when no code is selected
+    # (otherwise the accounting element is omitted and Pohoda applies its
+    # own per-company default)
+    accounting_without_fallback: bool = False
+    # value of the classificationVATType element written with every selected
+    # VAT classification code (inland | nonSubsume)
+    classification_vat_type: str = "inland"
 
     @field_validator("ico")
     @classmethod
