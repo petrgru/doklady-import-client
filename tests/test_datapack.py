@@ -8,8 +8,9 @@ from uuid import UUID
 from xml.etree import ElementTree as ET
 
 from doklady_import.connectors.pohoda.datapack import (
+    APPLICATION_NAME,
     NS_ADDRESSBOOK,
-    NS_DATA_PACK,
+    NS_DATA,
     NS_INVOICE,
     NS_TYPE,
     DataPackOptions,
@@ -45,7 +46,7 @@ def _root(xml_text: str) -> ET.Element:
 
 
 def _first_item(root: ET.Element) -> ET.Element:
-    item = root.find(f"{{{NS_DATA_PACK}}}dataPackItem")
+    item = root.find(f"{{{NS_DATA}}}dataPackItem")
     assert item is not None
     return item
 
@@ -56,12 +57,19 @@ def _text(element: ET.Element, ns: str, name: str) -> str | None:
 
 
 def test_envelope_and_item_ordering() -> None:
-    xml_text = build_data_pack([SUPPLIER], [INVOICE])
+    xml_text = build_data_pack([SUPPLIER], [INVOICE], batch_ref="import-20260101-120000")
     assert xml_text.startswith('<?xml version="1.0" encoding="windows-1250"?>')
     root = _root(xml_text)
-    assert root.tag == f"{{{NS_DATA_PACK}}}dataPack"
-    items = root.findall(f"{{{NS_DATA_PACK}}}dataPackItem")
+    assert root.tag == f"{{{NS_DATA}}}dataPack"
+    # the mandatory dataPackType attributes; the id is the batch reference
+    assert root.get("version") == "2.0"
+    assert root.get("id") == "import-20260101-120000"
+    assert root.get("application") == APPLICATION_NAME
+    assert root.get("note") == "Import of 1 document(s)"
+    items = root.findall(f"{{{NS_DATA}}}dataPackItem")
     assert [item.get("id") for item in items] == [str(SUPPLIER.id), str(INVOICE.id)]
+    # dataPackItemType allows only id + version
+    assert all(item.get("invalid") is None for item in items)
 
 
 def test_addressbook_item() -> None:
@@ -103,9 +111,13 @@ def test_invoice_item_is_received_invoice_with_totals() -> None:
     assert payment is not None and payment.text == "draft"
     summary = invoice.find(f"{{{NS_INVOICE}}}invoiceSummary")
     assert summary is not None
-    assert _text(summary, NS_TYPE, "priceTotal") == "12100.00"
-    assert _text(summary, NS_TYPE, "priceVAT") == "2100.00"
-    assert _text(summary, NS_TYPE, "priceWithoutVAT") == "10000.00"
+    home = summary.find(f"{{{NS_INVOICE}}}homeCurrency")
+    assert home is not None
+    # no vat_items breakdown -> the totals fall back to the basic-rate bucket
+    assert _text(home, NS_TYPE, "priceHigh") == "10000.00"
+    assert _text(home, NS_TYPE, "priceHighVAT") == "2100.00"
+    assert _text(home, NS_TYPE, "priceHighSum") == "12100.00"
+    assert home.find(f"{{{NS_TYPE}}}priceTotal") is None
 
 
 def test_payment_type_cash_for_hotove() -> None:
@@ -199,3 +211,101 @@ def test_classification_vat_type_option_is_respected() -> None:
     vat_class = header.find(f"{{{NS_INVOICE}}}classificationVAT")
     assert vat_class is not None
     assert _text(vat_class, NS_TYPE, "classificationVATType") == "nonSubsume"
+
+
+def _home(invoice: InvoiceData) -> ET.Element:
+    root = _root(build_data_pack([], [invoice]))
+    invoice_el = _first_item(root).find(f"{{{NS_INVOICE}}}invoice")
+    assert invoice_el is not None
+    home = invoice_el.find(
+        f"{{{NS_INVOICE}}}invoiceSummary/{{{NS_INVOICE}}}homeCurrency"
+    )
+    assert home is not None
+    return home
+
+
+def test_home_currency_buckets_per_vat_rate() -> None:
+    invoice = INVOICE.model_copy(
+        update={
+            "total_price": Decimal("1050"),
+            "total_vat": Decimal("50"),
+            "total_without_vat": Decimal("1000"),
+            "vat_items": [
+                {"vat_rate": "21%", "base_price": "500", "tax_price": "105",
+                 "total_price": "605"},
+                {"vat_rate": "15%", "base_price": "300", "tax_price": "45",
+                 "total_price": "345"},
+                {"vat_rate": "MPO", "base_price": "100", "tax_price": "0",
+                 "total_price": "100"},
+            ],
+        }
+    )
+    home = _home(invoice)
+    # the highest positive rate is the basic-rate bucket, the lowest the reduced one
+    assert _text(home, NS_TYPE, "priceHigh") == "500.00"
+    assert _text(home, NS_TYPE, "priceHighVAT") == "105.00"
+    assert _text(home, NS_TYPE, "priceHighSum") == "605.00"
+    assert _text(home, NS_TYPE, "priceLow") == "300.00"
+    assert _text(home, NS_TYPE, "priceLowVAT") == "45.00"
+    assert _text(home, NS_TYPE, "priceLowSum") == "345.00"
+    # MPO (reverse charge) has no VAT to report
+    assert _text(home, NS_TYPE, "priceNone") == "100.00"
+    assert home.find(f"{{{NS_TYPE}}}priceNoneVAT") is None
+
+
+def test_home_currency_single_rate_collapses_to_high() -> None:
+    invoice = INVOICE.model_copy(
+        update={
+            "vat_items": [
+                {"vat_rate": "21%", "base_price": "10000", "tax_price": "2100",
+                 "total_price": "12100"},
+            ]
+        }
+    )
+    home = _home(invoice)
+    assert _text(home, NS_TYPE, "priceHigh") == "10000.00"
+    assert home.find(f"{{{NS_TYPE}}}priceLow") is None
+
+
+def test_home_currency_zero_vat_goes_to_none_bucket() -> None:
+    invoice = INVOICE.model_copy(
+        update={
+            "total_price": Decimal("10000"),
+            "total_vat": Decimal("0"),
+            "total_without_vat": Decimal("10000"),
+        }
+    )
+    home = _home(invoice)
+    assert _text(home, NS_TYPE, "priceNone") == "10000.00"
+    assert home.find(f"{{{NS_TYPE}}}priceHigh") is None
+
+
+def test_partner_identity_references_synced_supplier_by_id() -> None:
+    supplier = SUPPLIER.model_copy(update={"erp_remote_id": "123"})
+    invoice = INVOICE.model_copy(update={"supplier": supplier})
+    root = _root(build_data_pack([], [invoice]))
+    header = _invoice_header(root)
+    partner = header.find(f"{{{NS_INVOICE}}}partnerIdentity")
+    assert partner is not None
+    assert _text(partner, NS_TYPE, "id") == "123"
+    # partnerIdentity is a typ:address; the address form is the fallback only
+    assert partner.find(f"{{{NS_TYPE}}}address") is None
+
+
+def test_partner_identity_falls_back_to_address() -> None:
+    supplier = SUPPLIER.model_copy(update={"erp_remote_id": "A-42"})
+    invoice = INVOICE.model_copy(update={"supplier": supplier})
+    root = _root(build_data_pack([], [invoice]))
+    header = _invoice_header(root)
+    partner = header.find(f"{{{NS_INVOICE}}}partnerIdentity")
+    assert partner is not None
+    address = partner.find(f"{{{NS_TYPE}}}address")
+    assert address is not None
+    assert _text(address, NS_TYPE, "company") == "Dodavatel a.s."
+    assert partner.find(f"{{{NS_TYPE}}}ids") is None
+
+
+def test_envelope_ico_comes_from_the_caller() -> None:
+    xml_text = build_data_pack([], [INVOICE], ico="06846904")
+    root = _root(xml_text)
+    assert root.get("ico") == "06846904"

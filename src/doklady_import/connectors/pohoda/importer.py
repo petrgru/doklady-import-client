@@ -113,7 +113,13 @@ class PohodaXmlImporter:
         request = self._work_dir / f"import-{stamp}.xml"
         response = self._work_dir / f"import-{stamp}{self._settings.response_suffix}"
         request.write_text(
-            build_data_pack(batch.suppliers, batch.invoices, options),
+            build_data_pack(
+                batch.suppliers,
+                batch.invoices,
+                options,
+                batch_ref=f"import-{stamp}",
+                ico=self._settings.ico,
+            ),
             encoding="windows-1250",
         )
         result = self._runner(self.build_argv(request), self._settings.import_timeout_s)
